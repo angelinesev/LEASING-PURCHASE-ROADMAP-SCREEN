@@ -1,0 +1,743 @@
+<!-- Tabler Icons Production Engine Hook -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+/* --- Design Token Foundations --- */
+:root {
+  --primary: #3b82f6;
+  --primary-deep: #1d4ed8;
+  --primary-glow: rgba(59, 130, 246, 0.18);
+  --success: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.15);
+  --success-deep: #047857;
+  --bg-main: #ffffff;
+  --bg-sub: #f8fafc;
+  --bg-accent: #eff6ff;
+  --bg-success: #ecfdf5;
+  --text-main: #0f172a;
+  --text-muted: #334155;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --border-success: #a7f3d0;
+  --radius-lg: 24px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --font-stack: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --shadow-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.3), 0 0 50px rgba(0, 0, 0, 0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* --- Full Screen Immersive Backdrop Layer --- */
+.ob-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(8, 12, 21, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: var(--font-stack);
+  z-index: 999999;
+  transition: opacity 0.3s ease;
+}
+
+/* --- Centered Premium Modal Canvas --- */
+.ob-modal {
+  background: var(--bg-main);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 940px;
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-premium);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0) scale(1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  animation: modalEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- Kinetic Top Right Micro Close Target --- */
+.close-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+}
+.close-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.2);
+  transform: scale(1.05) rotate(90deg);
+}
+
+/* --- Content Scroll Handling System --- */
+.ob-body-scroller {
+  overflow-y: auto;
+  flex: 1;
+  padding: 12px 48px 36px;
+}
+
+/* --- Navigation Stepper Interface --- */
+.ob-progress-bar {
+  display: flex;
+  align-items: center;
+  padding: 44px 48px 20px;
+  flex-shrink: 0;
+}
+
+.ob-step-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.ob-step-dot.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 0 0 6px var(--primary-glow);
+  transform: scale(1.08);
+}
+
+.ob-step-dot.done {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.ob-step-line {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  margin: 0 -2px;
+  border-radius: 2px;
+}
+
+.ob-step-line.done {
+  background: var(--primary);
+}
+
+/* --- Text Matrix Formatting --- */
+.ob-step { display: none; }
+.ob-step.visible { display: block; animation: stepFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.ob-step-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.6px;
+  margin-bottom: 8px;
+}
+
+.premium-gradient-text {
+  background: linear-gradient(135deg, #0f172a 20%, #2563eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ob-step-sub {
+  font-size: 15px;
+  color: var(--text-light);
+  margin-bottom: 32px;
+}
+
+.step-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Micro Utilities --- */
+.text-center { text-align: center; }
+.mb-32 { margin-bottom: 32px; }
+.mt-28 { margin-top: 28px; }
+.mt-32 { margin-top: 32px; }
+.flex-center { display: flex; justify-content: center; align-items: center; }
+
+/* --- Advanced High Fidelity Layout Grids --- */
+.intro-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .intro-feature-grid { grid-template-columns: 1fr; }
+}
+.intro-feat-card {
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+.intro-feat-card:hover {
+  background: var(--bg-main);
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+  transform: translateY(-1px);
+}
+.intro-feat-card .feat-icon-box {
+  width: 44px;
+  height: 44px;
+  background: var(--bg-accent);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.intro-feat-card h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+.intro-feat-card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.welcome-hero { display: flex; align-items: center; gap: 40px; padding: 12px 0; }
+.welcome-illus {
+  width: 140px;
+  height: 140px;
+  background: linear-gradient(135deg, var(--bg-accent) 0%, rgba(59,130,246,0.05) 100%);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.08);
+}
+.welcome-illus i { font-size: 58px; color: var(--primary); }
+.welcome-right { flex: 1; }
+.welcome-desc { font-size: 15.5px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; }
+
+.benefit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 24px; }
+.benefit-item { display: flex; align-items: center; gap: 14px; background: var(--bg-sub); border-radius: var(--radius-md); padding: 16px 18px; border: 1px solid var(--border); transition: all 0.2s; }
+.benefit-item:hover { border-color: var(--primary); background: var(--bg-main); transform: translateY(-1px); }
+.benefit-item i { color: var(--primary); font-size: 22px; }
+.benefit-item span { font-size: 14px; color: var(--text-main); font-weight: 600; }
+
+.timeline-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.tl-card { background: var(--bg-sub); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border); text-align: center; display: flex; flex-direction: column; align-items: center; transition: all 0.25s ease; }
+.tl-card:hover { background: var(--bg-main); border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 12px 24px -10px rgba(0,0,0,0.08); }
+.tl-card .tl-num { font-size: 11px; font-weight: 800; color: var(--text-light); letter-spacing: 1px; margin-bottom: 8px; }
+.tl-card .tl-icon { font-size: 28px; color: var(--primary); margin-bottom: 12px; height: 32px; display: flex; align-items: center; }
+.tl-card .tl-name { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
+.tl-card .tl-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; flex-grow: 1; }
+.tl-card .tl-dur { font-size: 11px; font-weight: 700; color: var(--primary); margin-top: 14px; background: var(--bg-accent); display: inline-block; padding: 4px 14px; border-radius: 20px; border: 1px solid rgba(59,130,246,0.1); }
+
+.doc-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+.doc-card { background: var(--bg-sub); border-radius: var(--radius-md); padding: 24px; border: 1px solid var(--border); }
+.doc-card h4 { font-size: 15.5px; font-weight: 800; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.doc-card h4 i { color: var(--primary); font-size: 20px; }
+.doc-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-muted); }
+.doc-item i { color: var(--primary); font-size: 17px; opacity: 0.85; }
+.doc-item:last-child { border-bottom: none; }
+
+.pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.pay-card { background: var(--bg-sub); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border); transition: all 0.2s ease; }
+.pay-card:hover { background: var(--bg-main); border-color: var(--primary); transform: translateY(-2px); }
+.pay-card .pay-icon { width: 44px; height: 44px; background: var(--bg-accent); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.pay-card .pay-icon i { font-size: 22px; color: var(--primary); }
+.pay-card h4 { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
+.pay-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+
+.terms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.term-card { background: var(--bg-sub); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border); text-align: center; }
+.term-card i { font-size: 26px; color: var(--primary); margin-bottom: 12px; display: block; }
+.term-card h5 { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
+.term-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+.fitout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.chk-item { display: flex; align-items: center; gap: 14px; padding: 18px 20px; background: var(--bg-sub); border-radius: var(--radius-md); border: 1px solid var(--border); font-size: 14.5px; color: var(--text-main); font-weight: 600; }
+.chk-item i { font-size: 22px; color: var(--primary); flex-shrink: 0; }
+
+.fitout-progress-container { margin-top: 28px; background: var(--bg-sub); border-radius: var(--radius-md); padding: 24px; border: 1px solid var(--border); }
+.fitout-progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.fitout-progress-meta span:first-child { font-size: 14px; font-weight: 800; color: var(--text-main); }
+.fitout-progress-meta span:last-child { font-size: 13.5px; color: var(--text-primary); font-weight: 700; }
+.fitout-progress-bg { height: 10px; background: var(--border); border-radius: 20px; overflow: hidden; }
+.fitout-progress-fill { width: 65%; height: 100%; background: var(--primary); border-radius: 20px; }
+.fitout-progress-labels { display: flex; justify-content: space-between; margin-top: 10px; }
+.fitout-progress-labels span { font-size: 12px; color: var(--text-light); font-weight: 600; }
+
+/* --- Step 7 Specific Timeline Matrix Layout --- */
+.success-timeline-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  text-align: left;
+  max-width: 760px;
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .success-timeline-matrix { grid-template-columns: 1fr; }
+}
+.success-matrix-card {
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  transition: all 0.25s ease;
+}
+.success-matrix-card:hover {
+  background: var(--bg-main);
+  border-color: var(--success);
+  box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.08);
+}
+.success-matrix-card .matrix-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.success-matrix-card .matrix-icon.bg-blue { background: #eff6ff; color: #2563eb; }
+.success-matrix-card .matrix-icon.bg-purple { background: #f3e8ff; color: #9333ea; }
+.success-matrix-card .matrix-icon.bg-amber { background: #fef3c7; color: #d97706; }
+.success-matrix-card .matrix-icon.bg-emerald { background: #ecfdf5; color: #059669; }
+
+.success-matrix-card .matrix-content { flex: 1; }
+.success-matrix-card .matrix-content h4 { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+.success-matrix-card .matrix-content p { font-size: 12.5px; color: var(--text-light); line-height: 1.45; }
+.success-matrix-card .matrix-status { color: var(--success); font-size: 20px; display: flex; align-items: center; }
+
+/* --- High-Fidelity Feedback Configurations --- */
+.success-box { text-align: center; padding: 12px 0 10px; }
+.success-icon-wrap { width: 96px; height: 96px; background: var(--bg-success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08); border: 1px solid var(--border-success); }
+.success-icon-wrap i { font-size: 46px; color: var(--success); }
+
+.note-box { background: #fffde7; border: 1px solid #fef08a; border-radius: var(--radius-md); padding: 18px 20px; margin-top: 28px; font-size: 14px; color: #713f12; display: flex; gap: 12px; align-items: flex-start; line-height: 1.55; font-weight: 500; }
+.note-box i { flex-shrink: 0; font-size: 20px; color: #ca8a04; }
+
+/* --- Persistent Controller Input Footer --- */
+.ob-footer { display: flex; align-items: center; justify-content: space-between; padding: 24px 48px 44px; border-top: 1px solid var(--border); background: var(--bg-main); flex-shrink: 0; }
+.ob-footer-left { font-size: 14px; color: var(--text-light); font-weight: 700; }
+.flex-gap-12 { display: flex; gap: 12px; align-items: center; }
+
+.btn-back { background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 32px; font-size: 14.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; }
+.btn-back:hover { background: var(--bg-sub); color: var(--text-main); border-color: var(--text-light); }
+
+.btn-next { background: var(--primary); border: none; border-radius: var(--radius-sm); padding: 14px 36px; font-size: 14.5px; font-weight: 700; color: #fff; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25); display: flex; align-items: center; gap: 8px; }
+.btn-next:hover { background: var(--primary-deep); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35); }
+.btn-next.success-cta { background: var(--success); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25); }
+.btn-next.success-cta:hover { background: var(--success-deep); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35); }
+
+/* --- Base Keyframe Animations --- */
+@keyframes modalEntrance {
+  from { opacity: 0; transform: scale(0.95) translateY(16px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes stepFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar Engineering */
+.ob-body-scroller::-webkit-scrollbar { width: 6px; }
+.ob-body-scroller::-webkit-scrollbar-track { background: transparent; }
+.ob-body-scroller::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+.ob-body-scroller::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+</style>
+
+<div class="ob-backdrop" id="obBackdrop">
+  <div class="ob-modal" id="obModal">
+    <!-- Tiny Vector Close Control Target -->
+    <button class="close-btn" onclick="closeModal()" aria-label="Close Tour Interface"><i class="ti ti-x"></i></button>
+
+    <!-- Global Component Stepper Array -->
+    <div class="ob-progress-bar" id="progressBar"></div>
+
+    <div class="ob-body-scroller">
+      <div class="ob-body">
+        
+        <!-- Step 0: Upgraded Premium Onboarding Slide (No Skip Button) -->
+        <div class="ob-step visible" id="step0">
+          <div class="text-center mb-32" style="padding-top: 16px;">
+            <p class="step-label"><i class="ti ti-sparkles"></i> Guided Orientation</p>
+            <h2 class="ob-step-title premium-gradient-text" style="font-size: 32px; font-weight: 900; line-height: 1.25;">Your leasing journey<br>made simple</h2>
+            <p class="ob-step-sub" style="max-width: 580px; margin: 8px auto 0;">Explore the complete deployment lifecycle before interacting with your 3D digital twin asset frame.</p>
+          </div>
+          
+          <!-- Modern SaaS Highlights Grid Layout -->
+          <div class="intro-feature-grid">
+            <div class="intro-feat-card">
+              <div class="feat-icon-box"><i class="ti ti-route"></i></div>
+              <div>
+                <h3>7-Step Visual Map</h3>
+                <p>Complete structural clarity over operational milestones from reservation to launch.</p>
+              </div>
+            </div>
+            <div class="intro-feat-card">
+              <div class="feat-icon-box"><i class="ti ti-files"></i></div>
+              <div>
+                <h3>Document Checklist</h3>
+                <p>Corporate, individual, and sole proprietorship statutory matrix logs.</p>
+              </div>
+            </div>
+            <div class="intro-feat-card">
+              <div class="feat-icon-box"><i class="ti ti-wallet"></i></div>
+              <div>
+                <h3>Payment Matrix</h3>
+                <p>Transparent cost breakdown covering utility bonds, advance rents, and security values.</p>
+              </div>
+            </div>
+            <div class="intro-feat-card">
+              <div class="feat-icon-box"><i class="ti ti-tools"></i></div>
+              <div>
+                <h3>Fit-Out Protocols</h3>
+                <p>Engineering compliance workflows to guarantee your on-schedule opening day.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-32 flex-center">
+            <button class="btn-next" onclick="goStep(1)" style="padding: 16px 56px; font-size: 15.5px; border-radius: var(--radius-md);">
+              Begin Interactive Guide <i class="ti ti-arrow-right" style="margin-left: 6px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: Greeting -->
+        <div class="ob-step" id="step1">
+          <p class="step-label"><i class="ti ti-info-circle"></i> Step 1 — Welcome</p>
+          <div class="welcome-hero">
+            <div class="welcome-illus"><i class="ti ti-building-store" aria-hidden="true"></i></div>
+            <div class="welcome-right">
+              <h2 class="ob-step-title premium-gradient-text">Welcome, future tenant</h2>
+              <p class="welcome-desc">This guide walks you through the leasing process, required documents, payment schedules, and turnover timeline.</p>
+              <div class="benefit-grid">
+                <div class="benefit-item"><i class="ti ti-route" aria-hidden="true"></i><span>Understand every step</span></div>
+                <div class="benefit-item"><i class="ti ti-files" aria-hidden="true"></i><span>Prepare documents early</span></div>
+                <div class="benefit-item"><i class="ti ti-clock-check" aria-hidden="true"></i><span>Avoid delays</span></div>
+                <div class="benefit-item"><i class="ti ti-calendar-check" aria-hidden="true"></i><span>Know your timeline</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Milestone Timeline System -->
+        <div class="ob-step" id="step2">
+          <p class="step-label"><i class="ti ti-map-pin"></i> Step 2 — Leasing roadmap</p>
+          <h2 class="ob-step-title premium-gradient-text">Your path to opening day</h2>
+          <p class="ob-step-sub">Eight milestones from reservation to launch.</p>
+          <div class="timeline-wrap">
+            <div class="tl-card"><div class="tl-num">01</div><div class="tl-icon"><i class="ti ti-bookmark" aria-hidden="true"></i></div><div class="tl-name">Reservation</div><div class="tl-desc">Secure your preferred unit</div><span class="tl-dur">1–2 days</span></div>
+            <div class="tl-card"><div class="tl-num">02</div><div class="tl-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div><div class="tl-name">Letter of Intent</div><div class="tl-desc">Submit proposal & requirements</div><span class="tl-dur">3–5 days</span></div>
+            <div class="tl-card"><div class="tl-num">03</div><div class="tl-icon"><i class="ti ti-user-check" aria-hidden="true"></i></div><div class="tl-name">Evaluation</div><div class="tl-desc">Management reviews application</div><span class="tl-dur">5–10 days</span></div>
+            <div class="tl-card"><div class="tl-num">04</div><div class="tl-icon"><i class="ti ti-writing" aria-hidden="true"></i></div><div class="tl-name">Contract Signing</div><div class="tl-desc">Finalize lease agreement</div><span class="tl-dur">1–3 days</span></div>
+            <div class="tl-card"><div class="tl-num">05</div><div class="tl-icon"><i class="ti ti-credit-card" aria-hidden="true"></i></div><div class="tl-name">Payment</div><div class="tl-desc">Complete deposits & fees</div><span class="tl-dur">1–5 days</span></div>
+            <div class="tl-card"><div class="tl-num">06</div><div class="tl-icon"><i class="ti ti-tools" aria-hidden="true"></i></div><div class="tl-name">Fit-Out</div><div class="tl-desc">Construct & prepare store</div><span class="tl-dur">30–90 days</span></div>
+            <div class="tl-card"><div class="tl-num">07</div><div class="tl-icon"><i class="ti ti-checklist" aria-hidden="true"></i></div><div class="tl-name">Inspection</div><div class="tl-desc">Compliance & safety check</div><span class="tl-dur">2–5 days</span></div>
+            <div class="tl-card"><div class="tl-num">08</div><div class="tl-icon"><i class="ti ti-door-enter" aria-hidden="true"></i></div><div class="tl-name">Turnover</div><div class="tl-desc">Receive unit, prepare opening</div><span class="tl-dur">Opening day!</span></div>
+          </div>
+        </div>
+
+        <!-- Step 3: Requirements Matrix -->
+        <div class="ob-step" id="step3">
+          <p class="step-label"><i class="ti ti-folder"></i> Step 3 — Documents</p>
+          <h2 class="ob-step-title premium-gradient-text">Prepare your requirements</h2>
+          <p class="ob-step-sub">Prepare these early to speed up approval.</p>
+          <div class="doc-cols">
+            <div class="doc-card">
+              <h4><i class="ti ti-user" aria-hidden="true"></i>Individual</h4>
+              <div class="doc-item"><i class="ti ti-id-badge" aria-hidden="true"></i>Valid government ID</div>
+              <div class="doc-item"><i class="ti ti-hash" aria-hidden="true"></i>TIN number</div>
+              <div class="doc-item"><i class="ti ti-home" aria-hidden="true"></i>Proof of billing</div>
+              <div class="doc-item"><i class="ti ti-license" aria-hidden="true"></i>Business registration</div>
+            </div>
+            <div class="doc-card">
+              <h4><i class="ti ti-briefcase" aria-hidden="true"></i>Sole Proprietorship</h4>
+              <div class="doc-item"><i class="ti ti-certificate" aria-hidden="true"></i>DTI registration</div>
+              <div class="doc-item"><i class="ti ti-building" aria-hidden="true"></i>Mayor's permit</div>
+              <div class="doc-item"><i class="ti ti-receipt" aria-hidden="true"></i>BIR registration</div>
+              <div class="doc-item"><i class="ti ti-id-badge" aria-hidden="true"></i>Valid IDs</div>
+            </div>
+            <div class="doc-card">
+              <h4><i class="ti ti-building-bank" aria-hidden="true"></i>Corporation</h4>
+              <div class="doc-item"><i class="ti ti-certificate" aria-hidden="true"></i>SEC registration</div>
+              <div class="doc-item"><i class="ti ti-files" aria-hidden="true"></i>Articles of incorporation</div>
+              <div class="doc-item"><i class="ti ti-building" aria-hidden="true"></i>Mayor's permit</div>
+              <div class="doc-item"><i class="ti ti-receipt" aria-hidden="true"></i>BIR certificate</div>
+              <div class="doc-item"><i class="ti ti-users" aria-hidden="true"></i>Authorized signatory IDs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Outlay Fee Breakdown -->
+        <div class="ob-step" id="step4">
+          <p class="step-label"><i class="ti ti-wallet"></i> Step 4 — Payments</p>
+          <h2 class="ob-step-title premium-gradient-text">Understand your payments</h2>
+          <p class="ob-step-sub">Typical leasing fees you'll need to prepare.</p>
+          <div class="pay-grid">
+            <div class="pay-card"><div class="pay-icon"><i class="ti ti-bookmark" aria-hidden="true"></i></div><h4>Reservation fee</h4><p>Paid upfront to hold your chosen unit.</p></div>
+            <div class="pay-card"><div class="pay-icon"><i class="ti ti-shield-check" aria-hidden="true"></i></div><h4>Security deposit</h4><p>Typically equivalent to several months of rent.</p></div>
+            <div class="pay-card"><div class="pay-icon"><i class="ti ti-calendar-event" aria-hidden="true"></i></div><h4>Advance rent</h4><p>Pre-payment covering initial lease months.</p></div>
+            <div class="pay-card"><div class="pay-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div><h4>Utility deposits</h4><p>For electricity, water, and other utilities.</p></div>
+            <div class="pay-card"><div class="pay-icon"><i class="ti ti-hammer" aria-hidden="true"></i></div><h4>Fit-out bond</h4><p>Refundable deposit for construction period.</p></div>
+            <div class="pay-card"><div class="pay-icon"><i class="ti ti-receipt" aria-hidden="true"></i></div><h4>Admin fees</h4><p>Processing and other administrative charges.</p></div>
+          </div>
+          <div class="note-box"><i class="ti ti-info-circle-filled"></i><span>Actual fees vary depending on unit size and lease terms. Contact the leasing team for a personalized breakdown.</span></div>
+        </div>
+
+        <!-- Step 5: Terms Dashboard -->
+        <div class="ob-step" id="step5">
+          <p class="step-label"><i class="ti ti-gavel"></i> Step 5 — Lease terms</p>
+          <h2 class="ob-step-title premium-gradient-text">Know your lease agreement</h2>
+          <p class="ob-step-sub">Key provisions you'll find in your contract.</p>
+          <div class="terms-grid">
+            <div class="term-card"><i class="ti ti-clock" aria-hidden="true"></i><h5>Lease duration</h5><p>Typically 1–5 years with renewal options</p></div>
+            <div class="term-card"><i class="ti ti-trending-up" aria-hidden="true"></i><h5>Escalation rate</h5><p>Annual rent increase per contract terms</p></div>
+            <div class="term-card"><i class="ti ti-clock-hour-4" aria-hidden="true"></i><h5>Operating hours</h5><p>Must comply with mall-set hours</p></div>
+            <div class="term-card"><i class="ti ti-tool" aria-hidden="true"></i><h5>Maintenance</h5><p>Tenant responsible for interior upkeep</p></div>
+            <div class="term-card"><i class="ti ti-square-letter-s" aria-hidden="true"></i><h5>Signage rules</h5><p>Design must follow mall guidelines</p></div>
+            <div class="term-card"><i class="ti ti-book" aria-hidden="true"></i><h5>House rules</h5><p>Operational policies and conduct</p></div>
+            <div class="term-card"><i class="ti ti-refresh" aria-hidden="true"></i><h5>Renewal terms</h5><p>Right of first refusal on renewal</p></div>
+            <div class="term-card"><i class="ti ti-door-exit" aria-hidden="true"></i><h5>Exit clause</h5><p>Early termination conditions & penalties</p></div>
+          </div>
+        </div>
+
+        <!-- Step 6: Engineering Architecture Setup -->
+        <div class="ob-step" id="step6">
+          <p class="step-label"><i class="ti ti-cone"></i> Step 6 — Fit-out</p>
+          <h2 class="ob-step-title premium-gradient-text">Prepare your store</h2>
+          <p class="ob-step-sub">Follow these steps before construction begins.</p>
+          <div class="fitout-grid">
+            <div class="chk-item"><i class="ti ti-circle-check-filled"></i><span>Submit store design for approval</span></div>
+            <div class="chk-item"><i class="ti ti-circle-check-filled"></i><span>Obtain fit-out permit from management</span></div>
+            <div class="chk-item"><i class="ti ti-circle-check-filled"></i><span>Follow construction & safety guidelines</span></div>
+            <div class="chk-item"><i class="ti ti-circle-check-filled"></i><span>Complete MEP (mechanical/electrical/plumbing)</span></div>
+            <div class="chk-item"><i class="ti ti-circle-check-filled"></i><span>Install fire suppression & safety systems</span></div>
+            <div class="chk-item"><i class="ti ti-circle-check-filled"></i><span>Schedule final inspection appointment</span></div>
+          </div>
+          <div class="fitout-progress-container">
+            <div class="fitout-progress-meta">
+              <span>Estimated fit-out period</span>
+              <span>30 – 90 days</span>
+            </div>
+            <div class="fitout-progress-bg">
+              <div class="fitout-progress-fill"></div>
+            </div>
+            <div class="fitout-progress-labels">
+              <span>Permit approved</span>
+              <span>Inspection ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7: Highly Optimized Final Clearance State -->
+        <div class="ob-step" id="step7">
+          <p class="step-label"><i class="ti ti-trophy"></i> Step 7 — Final Turnover</p>
+          <div class="success-box">
+            <div class="success-icon-wrap"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+            <h2 class="ob-step-title premium-gradient-text" style="font-size:30px">Grand Opening Matrix Ready!</h2>
+            <p class="ob-step-sub" style="margin-bottom: 28px;">All parameters have been verified for your deployment transition.</p>
+            
+            <!-- Contextual Dashboard Grid Layout with Unique Micro-Icons -->
+            <div class="success-timeline-matrix">
+              <div class="success-matrix-card">
+                <div class="matrix-icon bg-blue"><i class="ti ti-key"></i></div>
+                <div class="matrix-content">
+                  <h4>Unit Keys Handover</h4>
+                  <p>Physical occupancy rights fully activated and documented.</p>
+                </div>
+                <div class="matrix-status"><i class="ti ti-circle-check-filled"></i></div>
+              </div>
+              
+              <div class="success-matrix-card">
+                <div class="matrix-icon bg-purple"><i class="ti ti-clipboard-check"></i></div>
+                <div class="matrix-content">
+                  <h4>Compliance Clearance</h4>
+                  <p>Final mechanical, structural and fire safety assessments passed.</p>
+                </div>
+                <div class="matrix-status"><i class="ti ti-circle-check-filled"></i></div>
+              </div>
+              
+              <div class="success-matrix-card">
+                <div class="matrix-icon bg-amber"><i class="ti ti-bolt"></i></div>
+                <div class="matrix-content">
+                  <h4>Utility Infrastructure</h4>
+                  <p>Dedicated electrical metrics and water channels activated.</p>
+                </div>
+                <div class="matrix-status"><i class="ti ti-circle-check-filled"></i></div>
+              </div>
+              
+              <div class="success-matrix-card">
+                <div class="matrix-icon bg-emerald"><i class="ti ti-rocket"></i></div>
+                <div class="matrix-content">
+                  <h4>Store Launch Sequence</h4>
+                  <p>Marketing programs synchronized with the facility support desk.</p>
+                </div>
+                <div class="matrix-status"><i class="ti ti-circle-check-filled"></i></div>
+              </div>
+            </div>
+            
+            <div class="mt-32 flex-center">
+              <button class="btn-next success-cta" onclick="closeModal()" style="padding:16px 56px; font-size:15.5px; border-radius: var(--radius-md);">
+                Explore Interactive 3D Space <i class="ti ti-device-vision-pro" style="margin-left: 6px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Navigation Footer Controls -->
+    <div class="ob-footer" id="obFooter">
+      <span class="ob-footer-left" id="footerLabel">Step 1 of 7</span>
+      <div class="flex-gap-12">
+        <button class="btn-back" id="btnBack" onclick="prevStep()"><i class="ti ti-chevron-left"></i> Back</button>
+        <button class="btn-next" id="btnNext" onclick="nextStep()">Next <i class="ti ti-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var cur = 0;
+var total = 7;
+
+function buildProgress(){
+  var bar = document.getElementById('progressBar');
+  if(!bar) return;
+  bar.innerHTML = '';
+  for(var i=1; i<=total; i++){
+    var dot = document.createElement('div');
+    dot.className = 'ob-step-dot' + (i < cur ? ' done' : (i === cur ? ' active' : ''));
+    dot.textContent = i < cur ? '✓' : i;
+    (function(idx){
+      dot.onclick = function(){ if(idx <= cur) goStep(idx); }
+    })(i);
+    bar.appendChild(dot);
+    
+    if(i < total){
+      var line = document.createElement('div');
+      line.className = 'ob-step-line' + (i < cur ? ' done' : '');
+      bar.appendChild(line);
+    }
+  }
+}
+
+function updateFooter(){
+  var footer = document.getElementById('obFooter');
+  var label = document.getElementById('footerLabel');
+  var btnBack = document.getElementById('btnBack');
+  var btnNext = document.getElementById('btnNext');
+  
+  if(!footer) return;
+  
+  if(cur === 0 || cur === total){
+    footer.style.display = 'none';
+    return;
+  }
+  
+  footer.style.display = 'flex';
+  if(label) label.textContent = 'Step ' + cur + ' of ' + total;
+  if(btnBack) btnBack.style.display = cur <= 1 ? 'none' : 'flex';
+  if(btnNext) btnNext.style.display = cur >= total ? 'none' : 'flex';
+}
+
+function showStep(n){
+  for(var i=0; i<=total; i++){
+    var el = document.getElementById('step'+i);
+    if(el) {
+      if(i === n) {
+        el.classList.add('visible');
+      } else {
+        el.classList.remove('visible');
+      }
+    }
+  }
+}
+
+function goStep(n){
+  cur = n;
+  showStep(cur);
+  buildProgress();
+  updateFooter();
+  
+  var progressBar = document.getElementById('progressBar');
+  if(progressBar) {
+    progressBar.style.display = (cur === 0 || cur === total) ? 'none' : 'flex';
+  }
+}
+
+function nextStep(){ if(cur < total) goStep(cur+1); }
+function prevStep(){ if(cur > 1) goStep(cur-1); }
+
+function closeModal(){
+  var modal = document.getElementById('obModal');
+  var backdrop = document.getElementById('obBackdrop');
+  if(modal) {
+    modal.style.opacity = '0';
+    modal.style.transform = 'scale(0.95) translateY(12px)';
+  }
+  if(backdrop) {
+    setTimeout(function() {
+      backdrop.style.opacity = '0';
+      backdrop.style.pointerEvents = 'none';
+    }, 200);
+  }
+}
+
+// System execution entry point
+goStep(0);
+</script>
